@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}概览 | Maurice个人项目管理{% endblock %}
+{% block head %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Maurice Overview</p>
+      <h1>Maurice 的个人项目总览</h1>
+      <p class="subtitle">这里汇总项目、任务推进状态和最近更新，把个人工作流集中到一个清晰面板里。</p>
+    </div>
+    <div class="stats-grid">
+      <article class="stat-card">
+        <span>项目数量</span>
+        <strong>{{ stats.total_projects }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>任务总数</span>
+        <strong>{{ stats.total_issues }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>进行中 / 已完成</span>
+        <strong>{{ stats.progress_count }} / {{ stats.done_count }}</strong>
+      </article>
+    </div>
+  </section>
+
+  <section class="overview-grid">
+    <article class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>项目列表</h2>
+          <p>按分类查看当前活跃项目。</p>
+        </div>
+          <a href="{{ url_for('project_list') }}" class="ghost-button">进入项目管理</a>
+      </div>
+      <div class="project-space-grid">
+        {% for project in projects %}
+          <a href="{{ url_for('backlog', project_id=project.id) }}" class="space-card">
+            <div class="space-top">
+              <span class="space-code">{{ project.code }}</span>
+              {% if project.category_name %}
+                <span class="category-chip compact">
+                  <span class="category-dot" style="background: {{ project.category_color }}"></span>
+                  <span>{{ project.category_name }}</span>
+                </span>
+              {% endif %}
+            </div>
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.description }}</p>
+            <div class="meta-row">
+              <span>{{ project.owner_name }}</span>
+              <strong>{{ project.issue_count }} 项任务</strong>
+            </div>
+          </a>
+        {% else %}
+          <div class="empty-state">
+            <h3>还没有项目</h3>
+            <p>先创建一个项目，再开始写任务。</p>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>图表总览</h2>
+          <p>状态、类型和负责人负载。</p>
+        </div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card"><canvas id="statusChart"></canvas></div>
+        <div class="chart-card"><canvas id="typeChart"></canvas></div>
+        <div class="chart-card full-width"><canvas id="assigneeChart"></canvas></div>
+      </div>
+    </article>
+
+    <article class="panel full-span">
+      <div class="section-heading">
+        <div>
+          <h2>最近更新</h2>
+          <p>最近被修改或创建的任务。</p>
+        </div>
+        <a href="{{ url_for('backlog') }}" class="ghost-button">查看全部</a>
+      </div>
+      <div class="issue-table">
+        <div class="issue-table-head">
+          <span>任务</span>
+          <span>项目</span>
+          <span>负责人</span>
+          <span>状态</span>
+          <span>优先级</span>
+        </div>
+        {% for issue in recent_issues %}
+          <a href="{{ url_for('issue_detail', issue_id=issue.id) }}" class="issue-row">
+            <span><strong>{{ issue.issue_key }}</strong> {{ issue.title }}</span>
+            <span>{{ issue.project_name }}</span>
+            <span>{{ issue.assignee_name }}</span>
+            <span class="badge status-{{ issue.status }}">{{ issue.status }}</span>
+            <span class="badge priority-{{ issue.priority }}">{{ issue.priority }}</span>
+          </a>
+        {% else %}
+          <div class="empty-state">
+            <h3>还没有任务</h3>
+            <p>从“新建任务”开始。</p>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <script>
+    const chartData = {{ chart_data|tojson }};
+    new Chart(document.getElementById('statusChart'), {
+      type: 'doughnut',
+      data: {
+        labels: chartData.status.labels,
+        datasets: [{ data: chartData.status.values, backgroundColor: ['#475569', '#0f766e', '#b45309', '#2563eb'], borderWidth: 0 }]
+      },
+      options: { plugins: { legend: { position: 'bottom' } } }
+    });
+    new Chart(document.getElementById('typeChart'), {
+      type: 'bar',
+      data: {
+        labels: chartData.types.labels,
+        datasets: [{ label: '任务数', data: chartData.types.values, backgroundColor: '#0f766e' }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+    new Chart(document.getElementById('assigneeChart'), {
+      type: 'line',
+      data: {
+        labels: chartData.assignees.labels,
+        datasets: [{ label: '负责人负载', data: chartData.assignees.values, borderColor: '#1d4ed8', backgroundColor: 'rgba(29, 78, 216, 0.12)', tension: 0.3, fill: true }]
+      },
+      options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  </script>
+{% endblock %}

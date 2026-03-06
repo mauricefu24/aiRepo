@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}任务列表 | Maurice个人项目管理{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Task List</p>
+        <h1>任务列表</h1>
+      </div>
+      <a href="{{ url_for('new_issue') }}" class="link-button">新建任务</a>
+    </div>
+    <form method="get" class="filter-bar">
+      <input type="text" name="q" placeholder="搜索标题或任务编号" value="{{ current_query }}">
+      <select name="project_id">
+        <option value="">全部项目</option>
+        {% for project in projects %}
+          <option value="{{ project.id }}" {% if current_project == project.id|string %}selected{% endif %}>{{ project.code }} · {{ project.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="status">
+        <option value="">全部状态</option>
+        {% for status in status_options %}
+          <option value="{{ status }}" {% if current_status == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+      </select>
+      <select name="assignee">
+        <option value="">全部负责人</option>
+        {% for assignee in assignees %}
+          <option value="{{ assignee.assignee_name }}" {% if current_assignee == assignee.assignee_name %}selected{% endif %}>{{ assignee.assignee_name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="secondary">筛选</button>
+    </form>
+
+    <div class="issue-list">
+      {% for issue in issues %}
+        <article class="issue-card">
+          <div class="issue-card-head">
+            <div>
+              <span class="issue-key">{{ issue.issue_key }}</span>
+              <h3>{{ issue.title }}</h3>
+            </div>
+            <div class="issue-badges">
+              <span class="badge type-{{ issue.issue_type }}">{{ issue.issue_type }}</span>
+              <span class="badge status-{{ issue.status }}">{{ issue.status }}</span>
+              <span class="badge priority-{{ issue.priority }}">{{ issue.priority }}</span>
+            </div>
+          </div>
+          <p>{{ issue.description }}</p>
+          <div class="meta-grid">
+            <span>项目：{{ issue.project_name }}</span>
+            <span>负责人：{{ issue.assignee_name }}</span>
+            <span>报告人：{{ issue.reporter_name }}</span>
+            <span>阶段：{{ issue.sprint_name or '未分配' }}</span>
+          </div>
+          <div class="card-actions">
+            <a href="{{ url_for('issue_detail', issue_id=issue.id) }}" class="link-button">查看详情</a>
+            <a href="{{ url_for('edit_issue', issue_id=issue.id) }}" class="ghost-button">编辑</a>
+            <form action="{{ url_for('delete_issue', issue_id=issue.id) }}" method="post" onsubmit="return confirm('确认删除这个任务？');">
+              <button type="submit" class="danger">删除</button>
+            </form>
+          </div>
+        </article>
+      {% else %}
+        <div class="empty-state">
+          <h3>暂无任务</h3>
+          <p>创建一个新的任务、故事或问题条目。</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

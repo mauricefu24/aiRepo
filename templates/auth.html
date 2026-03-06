@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'login' %}登录{% else %}注册{% endif %} | Maurice个人项目管理{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block content %}
+  <section class="auth-layout">
+    <div class="auth-copy">
+      <p class="eyebrow">Maurice个人项目管理</p>
+      <h1>把 Maurice 的项目、任务、进度和复盘放进一个系统。</h1>
+      <p class="subtitle">统一管理项目分类、任务列表、看板推进、任务评论和数据报表，让个人项目也能保持清晰节奏。</p>
+      <div class="promo-grid">
+        <article class="promo-card">
+          <strong>任务列表管理</strong>
+          <p>按优先级、阶段、负责人整理待办。</p>
+        </article>
+        <article class="promo-card">
+          <strong>看板推进</strong>
+          <p>从待办到评审中，状态流转一目了然。</p>
+        </article>
+        <article class="promo-card">
+          <strong>任务详情</strong>
+          <p>子任务、评论、工作量集中管理。</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="card-heading">
+        <h2>{% if mode == 'login' %}登录系统{% else %}创建账号{% endif %}</h2>
+        <p>{% if mode == 'login' %}继续管理 Maurice 的个人项目。{% else %}注册后开始创建你的个人项目主页。{% endif %}</p>
+      </div>
+      <form method="post" class="project-form">
+        <label>
+          用户名
+          <input type="text" name="username" required>
+        </label>
+        <label>
+          密码
+          <input type="password" name="password" required>
+        </label>
+        {% if mode == 'register' %}
+          <label>
+            确认密码
+            <input type="password" name="confirm_password" required>
+          </label>
+        {% endif %}
+        <button type="submit">{% if mode == 'login' %}登录{% else %}注册{% endif %}</button>
+      </form>
+      <p class="auth-switch">
+        {% if mode == 'login' %}
+          没有账号？<a href="{{ url_for('register') }}">去注册</a>
+        {% else %}
+          已有账号？<a href="{{ url_for('login') }}">去登录</a>
+        {% endif %}
+      </p>
+    </div>
+  </section>
+{% endblock %}

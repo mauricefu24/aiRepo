@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}报表 | Maurice个人项目管理{% endblock %}
+{% block head %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Reports</p>
+        <h1>交付报表</h1>
+      </div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card"><canvas id="priorityChart"></canvas></div>
+      <div class="chart-card"><canvas id="sprintChart"></canvas></div>
+      <div class="chart-card full-width"><canvas id="throughputChart"></canvas></div>
+    </div>
+    <div class="divider"></div>
+    <div class="sprint-summary">
+      {% for row in sprint_stats %}
+        <article class="summary-card">
+          <strong>{{ row.sprint_name }}</strong>
+          <p>{{ row.issue_count }} 项任务</p>
+          <span>{{ row.story_points or 0 }} 工作量点数</span>
+        </article>
+      {% else %}
+        <div class="empty-state">
+          <h3>暂无报表数据</h3>
+          <p>先创建一些任务再查看分布。</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <script>
+    const chartData = {{ chart_data|tojson }};
+    new Chart(document.getElementById('priorityChart'), {
+      type: 'polarArea',
+      data: {
+        labels: chartData.priority.labels,
+        datasets: [{ data: chartData.priority.values, backgroundColor: ['#7f1d1d', '#b45309', '#1d4ed8', '#475569'] }]
+      }
+    });
+    new Chart(document.getElementById('sprintChart'), {
+      type: 'bar',
+      data: {
+        labels: chartData.sprint.labels,
+        datasets: [{ label: '工作量点数', data: chartData.sprint.values, backgroundColor: '#0f766e' }]
+      },
+      options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+    new Chart(document.getElementById('throughputChart'), {
+      type: 'bar',
+      data: {
+        labels: chartData.throughput.labels,
+        datasets: [
+          { label: '已完成', data: chartData.throughput.done, backgroundColor: '#2563eb' },
+          { label: '未完成', data: chartData.throughput.open, backgroundColor: '#cbd5e1' }
+        ]
+      },
+      options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  </script>
+{% endblock %}

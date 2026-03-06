@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{% if issue %}编辑任务{% else %}新建任务{% endif %} | Maurice个人项目管理{% endblock %}
+
+{% block content %}
+  <section class="panel form-shell">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">{% if issue %}Edit Task{% else %}Create Task{% endif %}</p>
+        <h1>{% if issue %}编辑 {{ issue.issue_key }}{% else %}新建任务{% endif %}</h1>
+      </div>
+      <a href="{% if issue %}{{ url_for('issue_detail', issue_id=issue.id) }}{% else %}{{ url_for('backlog') }}{% endif %}" class="ghost-button">返回</a>
+    </div>
+    <form action="{% if issue %}{{ url_for('update_issue', issue_id=issue.id) }}{% else %}{{ url_for('create_issue') }}{% endif %}" method="post" class="project-form">
+      <div class="form-row">
+        <label>
+          项目
+          <select name="project_id" required>
+            {% for project in projects %}
+              <option value="{{ project.id }}" {% if issue and issue.project_id == project.id %}selected{% endif %}>{{ project.code }} · {{ project.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          类型
+          <select name="issue_type">
+            {% for option in issue_type_options %}
+              <option value="{{ option }}" {% if issue and issue.issue_type == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <label>
+        标题
+        <input type="text" name="title" value="{{ issue.title if issue else '' }}" required>
+      </label>
+      <label>
+        描述
+        <textarea name="description" rows="5" required>{{ issue.description if issue else '' }}</textarea>
+      </label>
+      <div class="form-row">
+        <label>
+          状态
+          <select name="status">
+            {% for option in status_options %}
+              <option value="{{ option }}" {% if issue and issue.status == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          优先级
+          <select name="priority">
+            {% for option in priority_options %}
+              <option value="{{ option }}" {% if issue and issue.priority == option %}selected{% endif %}>{{ option }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>
+          负责人
+          <input type="text" name="assignee_name" value="{{ issue.assignee_name if issue else '' }}" required>
+        </label>
+        <label>
+          报告人
+          <input type="text" name="reporter_name" value="{{ issue.reporter_name if issue else g.user.username }}" required>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>
+          项目阶段
+          <input type="text" name="sprint_name" value="{{ issue.sprint_name if issue else '' }}" placeholder="例如：第一阶段">
+        </label>
+        <label>
+          工作量点数
+          <input type="number" min="0" name="story_points" value="{{ issue.story_points if issue else 0 }}">
+        </label>
+      </div>
+      <label>
+        截止日期
+        <input type="date" name="due_date" value="{{ issue.due_date if issue else '' }}">
+      </label>
+      <button type="submit">{% if issue %}保存修改{% else %}创建任务{% endif %}</button>
+    </form>
+  </section>
+{% endblock %}

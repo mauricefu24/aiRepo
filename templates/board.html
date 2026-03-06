@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}看板 | Maurice个人项目管理{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Board</p>
+        <h1>状态看板</h1>
+      </div>
+      <form method="get" class="filter-inline">
+        <select name="project_id">
+          <option value="">全部项目</option>
+          {% for project in projects %}
+            <option value="{{ project.id }}" {% if current_project == project.id|string %}selected{% endif %}>{{ project.code }} · {{ project.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="secondary">切换项目</button>
+      </form>
+    </div>
+
+    <div class="board-grid">
+      {% for status, items in lanes.items() %}
+        <section class="board-lane">
+          <div class="lane-head">
+            <h2>{{ status }}</h2>
+            <span>{{ items|length }}</span>
+          </div>
+          <div class="lane-list">
+            {% for issue in items %}
+              <article class="issue-card compact-card">
+                <span class="issue-key">{{ issue.issue_key }}</span>
+                <h3>{{ issue.title }}</h3>
+                <p>{{ issue.assignee_name }} · {{ issue.priority }}</p>
+                <div class="lane-actions">
+                  <a href="{{ url_for('issue_detail', issue_id=issue.id) }}" class="ghost-button">详情</a>
+                  <form action="{{ url_for('move_issue', issue_id=issue.id, project_id=current_project) }}" method="post">
+                    <select name="status" onchange="this.form.submit()">
+                      {% for option in status_options %}
+                        <option value="{{ option }}" {% if issue.status == option %}selected{% endif %}>{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                  </form>
+                </div>
+              </article>
+            {% else %}
+              <div class="lane-empty">暂无内容</div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

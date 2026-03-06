@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}{{ issue.issue_key }} | Maurice个人项目管理{% endblock %}
+
+{% block content %}
+  <section class="detail-layout">
+    <article class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">{{ issue.issue_key }}</p>
+          <h1>{{ issue.title }}</h1>
+        </div>
+        <a href="{{ url_for('edit_issue', issue_id=issue.id) }}" class="ghost-button">编辑任务</a>
+      </div>
+      <div class="issue-badges issue-badges-large">
+        <span class="badge type-{{ issue.issue_type }}">{{ issue.issue_type }}</span>
+        <span class="badge status-{{ issue.status }}">{{ issue.status }}</span>
+        <span class="badge priority-{{ issue.priority }}">{{ issue.priority }}</span>
+      </div>
+      <p class="issue-copy">{{ issue.description }}</p>
+      <div class="meta-grid">
+        <span>项目：{{ issue.project_name }}</span>
+        <span>负责人：{{ issue.assignee_name }}</span>
+        <span>报告人：{{ issue.reporter_name }}</span>
+        <span>项目阶段：{{ issue.sprint_name or '未分配' }}</span>
+        <span>工作量点数：{{ issue.story_points }}</span>
+        <span>截止日期：{{ issue.due_date or '未设置' }}</span>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="section-heading">
+        <div>
+          <h2>子任务</h2>
+          <p>完成度 {{ progress }}%</p>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-bar" style="width: {{ progress }}%"></div></div>
+      <form action="{{ url_for('create_subtask', issue_id=issue.id) }}" method="post" class="inline-form">
+        <input type="text" name="title" placeholder="新增子任务" required>
+        <button type="submit">添加</button>
+      </form>
+      <div class="task-list">
+        {% for subtask in subtasks %}
+          <div class="task-item {% if subtask.is_done %}done{% endif %}">
+            <strong>{{ subtask.title }}</strong>
+            <div class="card-actions">
+              <form action="{{ url_for('toggle_subtask', subtask_id=subtask.id) }}" method="post">
+                <button type="submit" class="secondary">{% if subtask.is_done %}撤销{% else %}完成{% endif %}</button>
+              </form>
+              <form action="{{ url_for('delete_subtask', subtask_id=subtask.id) }}" method="post">
+                <button type="submit" class="danger">删除</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <div class="lane-empty">暂无子任务</div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel full-span">
+      <div class="section-heading">
+        <div>
+          <h2>评论时间线</h2>
+          <p>记录推进中的上下文。</p>
+        </div>
+      </div>
+      <form action="{{ url_for('create_comment', issue_id=issue.id) }}" method="post" class="project-form">
+        <label>
+          新评论
+          <textarea name="body" rows="3" placeholder="写下决策、风险或同步内容" required></textarea>
+        </label>
+        <button type="submit">发布评论</button>
+      </form>
+      <div class="comment-list">
+        {% for comment in comments %}
+          <article class="comment-card">
+            <div class="meta-row">
+              <strong>{{ comment.author_name }}</strong>
+              <span>{{ comment.created_at }}</span>
+            </div>
+            <p>{{ comment.body }}</p>
+          </article>
+        {% else %}
+          <div class="lane-empty">暂无评论</div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+{% endblock %}

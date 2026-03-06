@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}项目管理 | Maurice个人项目管理{% endblock %}
+
+{% block content %}
+  <section class="split-layout">
+    <article class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Create Project</p>
+          <h1>创建项目</h1>
+        </div>
+      </div>
+      <form action="{{ url_for('create_project') }}" method="post" class="project-form">
+        <label>
+          项目名称
+          <input type="text" name="name" placeholder="例如：内容中台重构" required>
+        </label>
+        <div class="form-row">
+          <label>
+            项目代号
+            <input type="text" name="code" placeholder="CMS" required>
+          </label>
+          <label>
+            负责人
+            <input type="text" name="owner_name" placeholder="Maurice" required>
+          </label>
+        </div>
+        <label>
+          项目描述
+          <textarea name="description" rows="4" placeholder="说明目标、范围和衡量标准" required></textarea>
+        </label>
+        <div class="form-row">
+          <label>
+            分类
+            <select name="category_id">
+              <option value="">未分类</option>
+              {% for category in categories %}
+                <option value="{{ category.id }}">{{ category.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>
+            截止日期
+            <input type="date" name="due_date">
+          </label>
+        </div>
+        <button type="submit">创建项目</button>
+      </form>
+
+      <div class="divider"></div>
+
+      <form action="{{ url_for('create_category') }}" method="post" class="inline-form">
+        <input type="text" name="name" placeholder="新分类名称" required>
+        <input type="color" name="color" value="#0f766e">
+        <button type="submit">添加分类</button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Project Spaces</p>
+          <h1>项目列表</h1>
+        </div>
+        <a href="{{ url_for('new_issue') }}" class="ghost-button">新建任务</a>
+      </div>
+      <div class="project-space-grid">
+        {% for project in projects %}
+          <article class="space-card">
+            <div class="space-top">
+              <span class="space-code">{{ project.code }}</span>
+              <span>{{ project.issue_count }} 项任务</span>
+            </div>
+            <h3>{{ project.name }}</h3>
+            <p>{{ project.description }}</p>
+            <div class="meta-row">
+              <span>{{ project.owner_name }}</span>
+              {% if project.category_name %}
+                <span class="category-chip compact">
+                  <span class="category-dot" style="background: {{ project.category_color }}"></span>
+                  <span>{{ project.category_name }}</span>
+                </span>
+              {% endif %}
+            </div>
+            <div class="card-actions">
+              <a href="{{ url_for('backlog', project_id=project.id) }}" class="ghost-button">任务列表</a>
+              <a href="{{ url_for('board', project_id=project.id) }}" class="ghost-button">看板</a>
+            </div>
+          </article>
+        {% else %}
+          <div class="empty-state">
+            <h3>暂无项目</h3>
+            <p>先创建一个项目。</p>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+{% endblock %}
